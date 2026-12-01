@@ -50,17 +50,27 @@ public class ImageSharpProcessorTests
         return stream;
     }
 
-    /// <summary>只有 header、沒有 tag 的 ICC v4 profile；足以驗證 profile 有沒有被帶到輸出。</summary>
+    /// <summary>
+    /// 只帶一個空 desc tag 的 ICC v4 profile；足以驗證 profile 有沒有被帶到輸出。
+    /// ImageSharp 3.2.1 起 <c>ImageMetadata.IccProfile</c> 會拒絕沒有任何 tag 的 profile，所以至少要一個。
+    /// </summary>
     private static byte[] MinimalIccProfile()
     {
-        var bytes = new byte[132];
-        BinaryPrimitives.WriteUInt32BigEndian(bytes, 132);   // profile size
+        const int size = 132 + 12 + 16;                      // header + tag count、1 筆 tag table、mluc 資料
+        var bytes = new byte[size];
+        BinaryPrimitives.WriteUInt32BigEndian(bytes, size);  // profile size
         bytes[8] = 0x04;                                     // version 4.x
         "mntr"u8.CopyTo(bytes.AsSpan(12));                   // device class
         "RGB "u8.CopyTo(bytes.AsSpan(16));                   // data colour space
         "XYZ "u8.CopyTo(bytes.AsSpan(20));                   // PCS
         "acsp"u8.CopyTo(bytes.AsSpan(36));                   // file signature
-        return bytes;                                        // tag count（offset 128）為 0
+        BinaryPrimitives.WriteUInt32BigEndian(bytes.AsSpan(128), 1);   // tag count
+        "desc"u8.CopyTo(bytes.AsSpan(132));                            // tag signature
+        BinaryPrimitives.WriteUInt32BigEndian(bytes.AsSpan(136), 144); // tag data offset
+        BinaryPrimitives.WriteUInt32BigEndian(bytes.AsSpan(140), 16);  // tag data size
+        "mluc"u8.CopyTo(bytes.AsSpan(144));                            // 0 筆語系記錄的 multiLocalizedUnicode
+        BinaryPrimitives.WriteUInt32BigEndian(bytes.AsSpan(156), 12);  // record size
+        return bytes;
     }
 
     [Fact]
