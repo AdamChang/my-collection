@@ -12,7 +12,7 @@ import { NotificationService } from './core/notification.service';
   imports: [RouterOutlet, RouterLink, RouterLinkActive],
   template: `
     @if (loading.showIndicator()) {
-      <div class="progress" role="progressbar" aria-label="載入中" data-app-progress></div>
+      <div class="loading-spinner" role="progressbar" aria-label="載入中" data-app-progress></div>
     }
 
     @if (auth.isAuthenticated() && !isPublicShell()) {
@@ -50,17 +50,17 @@ import { NotificationService } from './core/notification.service';
   `,
   styles: `
     :host { display: block; min-height: 100vh; }
-    .progress { position: fixed; inset-block-start: 0; inset-inline: 0; z-index: 40; height: 2px;
-      overflow: hidden; background: var(--mc-cyan-soft); }
-    .progress::after { content: ''; display: block; width: 40%; height: 100%;
-      background: linear-gradient(90deg, transparent, var(--mc-cyan), var(--mc-magenta), transparent);
-      box-shadow: 0 0 12px var(--mc-cyan); animation: progress-sweep 1.1s linear infinite; }
-    @keyframes progress-sweep {
-      from { transform: translateX(-100%); }
-      to { transform: translateX(350%); }
+    /* 不加遮罩、不吃點擊：請求久久不回時，遮罩會把整個 app 鎖死，觀感和「卡住」一樣。 */
+    .loading-spinner { position: fixed; inset-block-start: 50%; inset-inline-start: 50%; z-index: 40;
+      width: 2.75rem; height: 2.75rem; margin: -1.375rem 0 0 -1.375rem; pointer-events: none;
+      border: 3px solid var(--mc-cyan-soft); border-block-start-color: var(--mc-cyan);
+      border-inline-end-color: var(--mc-magenta); border-radius: 50%;
+      box-shadow: 0 0 12px var(--mc-cyan); animation: loading-spin 0.8s linear infinite; }
+    @keyframes loading-spin {
+      to { transform: rotate(360deg); }
     }
     @media (prefers-reduced-motion: reduce) {
-      .progress::after { width: 100%; animation: none; opacity: 0.7; }
+      .loading-spinner { animation-duration: 2.4s; }
     }
     .app-header { position: sticky; top: 0; z-index: 20; display: flex; align-items: center;
       justify-content: space-between; gap: 1rem; min-height: 4rem; padding: 0.65rem 1rem;

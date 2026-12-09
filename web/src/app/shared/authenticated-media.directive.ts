@@ -1,7 +1,8 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
 import { Directive, ElementRef, OnDestroy, effect, inject, input, untracked } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { API_BASE } from '../core/api-base';
+import { SKIP_LOADING_INDICATOR } from '../core/loading.interceptor';
 
 /**
  * 私有媒體透過 HttpClient 取得，讓 auth interceptor 附加 Bearer token。
@@ -44,13 +45,18 @@ export class AuthenticatedMediaDirective implements OnDestroy {
       return;
     }
 
-    this.request = this.http.get(source, { responseType: 'blob' }).subscribe({
-      next: (blob) => {
-        this.objectUrl = URL.createObjectURL(blob);
-        this.apply(this.objectUrl);
-      },
-      error: () => this.apply(''),
-    });
+    this.request = this.http
+      .get(source, {
+        responseType: 'blob',
+        context: new HttpContext().set(SKIP_LOADING_INDICATOR, true),
+      })
+      .subscribe({
+        next: (blob) => {
+          this.objectUrl = URL.createObjectURL(blob);
+          this.apply(this.objectUrl);
+        },
+        error: () => this.apply(''),
+      });
   }
 
   private apply(source: string): void {
