@@ -1,10 +1,10 @@
 import { effect } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common/http';
+import { HttpClient, HttpContext, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { firstValueFrom } from 'rxjs';
 import { LoadingService } from './loading.service';
-import { loadingInterceptor } from './loading.interceptor';
+import { SKIP_LOADING_INDICATOR, loadingInterceptor } from './loading.interceptor';
 
 describe('loadingInterceptor', () => {
   let http: HttpClient;
@@ -86,6 +86,18 @@ describe('loadingInterceptor', () => {
     expect(runs).toBe(1);
 
     controller.match(() => true);
+  });
+
+  /** 私有圖片若被計入，精選頁的指示器會一路掛到最後一張圖回來。 */
+  it('does not count requests flagged with SKIP_LOADING_INDICATOR', () => {
+    http
+      .get('/api/media/a.jpg', { context: new HttpContext().set(SKIP_LOADING_INDICATOR, true) })
+      .subscribe();
+
+    expect(loading.isBusy()).toBe(false);
+
+    controller.expectOne('/api/media/a.jpg').flush({});
+    expect(loading.isBusy()).toBe(false);
   });
 
   it('stays busy until the last of several overlapping requests finishes', () => {
