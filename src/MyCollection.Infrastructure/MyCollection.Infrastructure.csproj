@@ -12,7 +12,12 @@
     <PackageReference Include="Microsoft.Extensions.Http.Resilience" Version="10.10.0" />
     <PackageReference Include="MongoDB.Driver" Version="3.12.0" />
     <PackageReference Include="SixLabors.ImageSharp" Version="3.2.1" />
-    <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.23.0" />
+    <!-- 8.26.0 修補 CVE-2026-128145：8.23.0 相依的 Microsoft.Bcl.Cryptography 10.0.2 落在受影響範圍
+         [10.0.0, 10.0.15]，8.26.0 才把它拉到已修補的 10.0.16。這個套件不在 shared framework 內，
+         會實際複製到輸出目錄，所以只重建 image 不會修掉，必須由這裡釘住版本。
+         此版本高於 JwtBearer 透過 Protocols.OpenIdConnect 8.19.2 帶進來的 8.19.2，
+         屬於 upgrade 而非 downgrade，不會觸發 NU1605。 -->
+    <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.26.0" />
   </ItemGroup>
 
   <PropertyGroup>
